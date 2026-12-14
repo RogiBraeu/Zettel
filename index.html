@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weihnachtswünsche Budget v1.1</title>
+<meta name="claude:search" content="Eine Einkaufsliste für Weihnachtswünsche zweier Kinder mit Preisen inklusive Versand. Man tippt an, welches Angebot gekauft wird, und sieht sofort die Summe pro Kind und gesamt. Tannengrüne Kopfzeile, weiße Karten mit Preis rechts, rote Akzente. Ähnlich wie ein Geschenke-Budgetplaner oder eine Wunschliste mit Haken.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0c1a14);--card:light-dark(#ffffff,#13251d);--ink:light-dark(#14211b,#e9f0ec);--mute:light-dark(#5a6a62,#9fb3a8);--line:light-dark(#dde5df,#24392f);--fir:#0f3d2e;--red:#c8102e;--gold:#e8b931;--on:light-dark(#e6f2ec,#1b3a2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--fir);color:#fff;padding:22px 0 18px}
+header h1{font-size:clamp(30px,6vw,44px)}
+header p{margin:6px 0 0;color:#cfe3d8;font-size:14px}
+.sum{position:sticky;top:0;z-index:5;background:var(--fir);color:#fff;border-top:1px solid #1f5a45;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.sum .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:10px}
+.tot{display:grid;gap:2px}
+.tot b{font:700 clamp(20px,5vw,28px)/1.1 Outfit,system-ui,sans-serif;white-space:nowrap}
+.tot span{font-size:13px;color:#cfe3d8}
+.tot small{font-size:13px;color:var(--gold);min-height:1.2em}
+.tot.all b{color:var(--gold)}
+</style>
+<header><div class="wrap">
+<h1>Weihnachtswünsche <span style="font-size:.4em;font-weight:600;color:#cfe3d8">v1.1</span></h1>
+<p>Tippe an, was gekauft wird. Preise inkl. Versand, Stand 13.12.2026.</p>
+</div></header>
+<div class="sum"><div class="wrap">
+<div class="tot"><span>Kind 1</span><b id="s1"></b><small id="b1"></small></div>
+<div class="tot"><span>Kind 2</span><b id="s2"></b><small id="b2"></small></div>
+<div class="tot all"><span>Gesamt</span><b id="s0"></b><small id="b0"></small></div>
+</div></div>
+
+<style>
+section{padding:22px 0 6px}
+section h2{font-size:28px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+section h2 em{font:600 18px Outfit,sans-serif;font-style:normal;color:var(--red);white-space:nowrap}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.wish{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.wish>h3{margin:0;padding:12px 14px 4px;font:600 16px/1.3 Inter,sans-serif}
+.off{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 14px 10px;border-top:1px solid var(--line);cursor:pointer}
+.wish>h3+.off{border-top:0}
+.wish.opt{border-style:dashed}
+.tag{font:600 13px Inter,sans-serif;color:var(--red);border:1px solid currentColor;border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.off.on{background:var(--on)}
+.chk{width:30px;height:30px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center;background:var(--card);padding:0;cursor:pointer}
+.chk:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.on .chk{background:var(--fir);border-color:var(--fir)}
+.on .chk::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.mid{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:light-dark(#e3eee8,#21402f);color:light-dark(#0f3d2e,#bfe3cf)}
+.pill.used{background:light-dark(#fbe9d4,#4a3418);color:light-dark(#8a4b0b,#f3cf9c)}
+.pill.unk{background:light-dark(#eceff1,#2a3330);color:var(--mute)}
+.st{font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.st.Bestellt{border-color:#2e8b57;color:light-dark(#1d6b40,#8fd6aa)}
+.price{text-align:right;font:700 20px/1.1 Outfit,sans-serif;white-space:nowrap}
+.price small{display:block;font:500 13px Inter,sans-serif;color:var(--red)}
+.det{grid-column:2/4;font-size:13px;color:var(--mute);line-height:1.45}
+.det i{font-style:normal;color:var(--ink)}
+.own{display:flex;align-items:center;gap:8px}
+.own input{width:110px;font:16px Inter,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+.own input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+footer{padding:18px 0 40px;color:var(--mute);font-size:13px}
+footer .btn,footer button{display:inline-flex;align-items:center;margin:0 8px 8px 0;font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+</style>
+<main class="wrap">
+<section id="k1"><h2>Kind 1 <em id="h1"></em></h2><p class="sub">Zettel „Für das Christkind“</p><div id="l1"></div></section>
+<section id="k2"><h2>Kind 2 <em id="h2"></em></h2><p class="sub">Wunschzettel mit Galileo &amp; Monster High und der Playmobil-Zettel</p><div id="l2"></div></section>
+</main>
+<footer><div class="wrap">
+<p>Grüner Haken = wird gekauft. Pro Wunsch zählt immer nur ein Angebot. Wo der Versand unbekannt ist, steht „+ Versand?“, die Summe rechnet dann ohne. Deine Auswahl bleibt in diesem Browser gespeichert.</p>
+<button id="exp" type="button">Sicherung speichern</button><label class="btn" for="imp" style="font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px">Sicherung laden</label><input type="file" id="imp" accept=".json,application/json" hidden>
+<button id="reset" type="button">Auswahl zurücksetzen</button>
+<p id="msg" role="status"></p>
+</div></footer>
+
+<script>
+{
+const W=[
+ {id:'ayuma',k:1,n:'Playmobil Ayuma-Set (vermutlich 71031 Feen-Kutsche mit Phönix)',o:[
+  {id:'a',c:'Neu',p:46.44,v:null,shop:'Amazon',sel:'Henley Wave Retail',d:'Mi 16.12.',s:'Bestellt',x:'Bitte prüfen, welches Ayuma-Set das ist.'}]},
+ {id:'70800',k:1,n:'Playmobil 70800 Magische Energiequelle',o:[
+  {id:'a',c:'Neu',p:79.99,v:0,shop:'Amazon',sel:'Amazon',d:'Mi 16.12., Prime',s:'Im Warenkorb'}]},
+ {id:'71802',k:1,n:'Playmobil 71802 Pegasus-Geburtstag',o:[
+  {id:'a',c:'Neu',p:15.99,v:null,shop:'Amazon',sel:'IGOOT',d:'Mi 16.12.',s:'Bestellt'}]},
+ {id:'4826',k:1,n:'Playmobil 4826 Wildtierpflegestation (mit 4832)',o:[
+  {id:'a',c:'Gebraucht',p:44.99,v:0.24,shop:'eBay',sel:'happy-kids-spielsachen',d:'16.–19.12.',s:'Bestellt',x:'Rücknahme bis 18.01.2027'}]},
+ {id:'5557',k:1,n:'Playmobil 5557 Abenteuer-Baumhaus',o:[
+  {id:'a',c:'Neu',p:54.99,v:null,shop:'Smyths',sel:'Smyths',d:'Lieferung oder Click & Collect',s:'Angebot',x:'Statt 59,99 €'}]},
+ {id:'surprise',k:1,n:'Überraschung',o:[]},
+
+ {id:'gewaechshaus',k:2,n:'Galileo Lab High Tech Gewächshaus',o:[
+  {id:'a',c:'Neu',p:24.99,v:0,shop:'Amazon',sel:'Amazon',d:'morgen, Prime',s:'Im Warenkorb'}]},
+ {id:'mikroskop',k:2,n:'Galileo Lab Natur unter dem Mikroskop',o:[
+  {id:'a',c:'Neu',p:24.99,v:0,shop:'Amazon',sel:'Amazon',d:'morgen, Prime',s:'Im Warenkorb',x:'Lidl hatte es zuletzt für 19,99 €'}]},
+ {id:'barbie',k:2,n:'Barbie Puppen + Anziehsachen',o:[]},
+ {id:'lexibook',k:2,n:'Lexibook ELO-Power Kids Lerncomputer mit KI',hint:'Deutsch/Englisch mit KI nur als ELO-Power Advance A.I. gefunden (149,99 € bei lexibook.ai)',o:[]},
+ {id:'carina',k:2,n:'Moonspell Magic by Monster High – Carina Song',o:[
+  {id:'a',c:'Neu',p:21.99,v:0,shop:'Müller',sel:'Filiale Gladbeck',d:'abholbar 18.12. ab 13 Uhr',s:'Angebot',x:'UVP 34,99 €; Zahlung bei Abholung. Lieferung nach Hause erst ab 49 € versandkostenfrei'}]},
+ {id:'5475',k:2,n:'Playmobil 5475 Fairies',o:[
+  {id:'a',c:'Zustand ?',p:23.99,v:6.99,shop:'eBay',sel:'Pallaxstore',d:'1–2 Tage',s:'Im Warenkorb',x:'Verzauberter Kristallsee – im Titel steht 6475, die Bilder zeigen aber die 5475'}]},
+ {id:'5444',k:2,opt:true,n:'Playmobil 5444 Feeninsel mit magischer Edelsteinquelle',o:[
+  {id:'a',c:'Zustand ?',p:40,v:6.99,shop:'eBay',sel:'hamburg_sued_ost',d:'2–3 Tage',s:'Im Warenkorb',x:'Nicht auf dem Wunschzettel'}]},
+ {id:'9135',k:2,n:'Playmobil 9135 Lichter-Blüte der Feenbabys',o:[
+  {id:'a',c:'Gebraucht',p:16,v:0,shop:'eBay',sel:'moongoat',d:'2–3 Tage',s:'Im Warenkorb'},
+  {id:'b',c:'Neu',p:33.26,v:6.9,shop:'eBay',sel:'silviasgermanDeliMarket',d:'DHL, 2–3 Tage',s:'Angebot',x:'Preisvorschlag (regulär 36,95 €), läuft ca. 17.12. ab'}]},
+ {id:'71838',k:2,n:'Playmobil 71838 Feenzuhause mit Goldeinhorn',o:[
+  {id:'a',c:'Neu',p:39.99,v:0,shop:'Smyths',sel:'Smyths',d:'nur Click & Collect',s:'Angebot',x:'UVP 59,99 €'},
+  {id:'b',c:'Neu',p:43.03,v:0,shop:'Amazon',sel:'Amazon',d:'Di 15.12., Prime',s:'Im Warenkorb'}]},
+ {id:'70809',k:2,n:'Playmobil 70809 Crystal Fairy mit Einhorn',o:[
+  {id:'a',c:'Zustand ?',p:19.99,v:0,shop:'eBay',sel:'T&C24 Shop',d:'2–3 Tage',s:'Im Warenkorb'}]}
+];
+const KEY='wz-v1';
+const eur=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const defSel=()=>{const s={};for(const w of W){if(w.opt){s[w.id]=null;continue}const o=w.o.find(o=>o.s==='Bestellt')||w.o.find(o=>o.s==='Im Warenkorb');s[w.id]=o?o.id:null}return s};
+let st={sel:defSel(),own:{}};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.sel)st={sel:{...defSel(),...r.sel},own:r.own||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const tot=o=>o.p+(o.v||0);
+const offers=w=>w.o.length?w.o:[{id:'own',own:true}];
+
+function row(w,o){
+ const on=st.sel[w.id]===o.id;
+ if(o.own){
+  const val=st.own[w.id]??'';
+  return `<div class="off${on?' on':''}" data-w="${w.id}" data-o="own">
+   <button class="chk" type="button" aria-pressed="${on}" aria-label="Kaufen"></button>
+   <div class="mid"><span class="st">Noch kein Angebot</span></div>
+   <label class="own"><input id="p-${w.id}" inputmode="decimal" placeholder="Preis" value="${esc(val)}" aria-label="Preis inkl. Versand"> €</label>
+   ${w.hint?`<div class="det">${esc(w.hint)}</div>`:''}
+  </div>`}
+ const unk=o.v==null;
+ return `<div class="off${on?' on':''}" data-w="${w.id}" data-o="${o.id}">
+  <button class="chk" type="button" aria-pressed="${on}" aria-label="Kaufen"></button>
+  <div class="mid"><span class="pill${o.c==='Gebraucht'?' used':o.c==='Neu'?'':' unk'}">${esc(o.c)}</span><span class="st ${esc(o.s)}">${esc(o.s)}</span></div>
+  <div class="price">${eur.format(tot(o))}${unk?'<small>+ Versand?</small>':''}</div>
+  <div class="det"><i>${esc(o.shop)}</i>${o.sel&&o.sel!==o.shop?' · '+esc(o.sel):''} · Preis ${eur.format(o.p)}, Versand ${unk?'unbekannt':o.v?eur.format(o.v):'kostenlos'} · ${esc(o.d)}${o.x?' · '+esc(o.x):''}</div>
+ </div>`}
+
+function render(){
+ for(const k of [1,2])document.getElementById('l'+k).innerHTML=W.filter(w=>w.k===k).map(w=>`<div class="wish${w.opt?' opt':''}"><h3>${esc(w.n)}${w.opt?' <span class="tag">optional</span>':''}</h3>${offers(w).map(o=>row(w,o)).join('')}</div>`).join('');
+ sums()}
+
+function sums(){
+ const r={1:{t:0,b:0,u:0},2:{t:0,b:0,u:0}};
+ for(const w of W){const id=st.sel[w.id];if(!id)continue;
+  if(id==='own'){const v=parseFloat(String(st.own[w.id]||'').replace(',','.'));if(v>0)r[w.k].t+=v;continue}
+  const o=w.o.find(o=>o.id===id);if(!o)continue;
+  r[w.k].t+=tot(o);if(o.s==='Bestellt')r[w.k].b+=tot(o);if(o.v==null)r[w.k].u++}
+ const t=r[1].t+r[2].t,b=r[1].b+r[2].b,u=r[1].u+r[2].u;
+ const note=(b,u)=>`davon bestellt ${eur.format(b)}${u?` · ${u}× Versand?`:''}`;
+ s1.textContent=eur.format(r[1].t);s2.textContent=eur.format(r[2].t);s0.textContent=eur.format(t);
+ b1.textContent=note(r[1].b,r[1].u);b2.textContent=note(r[2].b,r[2].u);b0.textContent=note(b,u);
+ h1.textContent=eur.format(r[1].t);h2.textContent=eur.format(r[2].t)}
+
+document.querySelector('main').addEventListener('click',e=>{
+ if(e.target.closest('input'))return;
+ const d=e.target.closest('.off');if(!d)return;
+ const w=d.dataset.w,o=d.dataset.o;
+ st.sel[w]=st.sel[w]===o?null:o;save();
+ const box=d.parentElement;
+ for(const x of box.querySelectorAll('.off')){const on=st.sel[w]===x.dataset.o;x.classList.toggle('on',on);x.querySelector('.chk').setAttribute('aria-pressed',on)}
+ sums()});
+document.querySelector('main').addEventListener('input',e=>{
+ const d=e.target.closest('.off');if(!d)return;const w=d.dataset.w;
+ st.own[w]=e.target.value;
+ if(e.target.value&&st.sel[w]!=='own'){st.sel[w]='own';d.classList.add('on');d.querySelector('.chk').setAttribute('aria-pressed',true)}
+ save();sums()});
+document.getElementById('reset').addEventListener('click',()=>{st={sel:defSel(),own:{}};save();render()});
+const msg=t=>{document.getElementById('msg').textContent=t};
+document.getElementById('exp').addEventListener('click',()=>{
+ const d=new Date(),p=n=>String(n).padStart(2,'0');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,2)],{type:'application/json'}));
+ a.download=`weihnachtswuensche-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
+ document.body.appendChild(a);a.click();a.remove();msg('Sicherung gespeichert.')});
+document.getElementById('imp').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const r=JSON.parse(await f.text());if(!r||typeof r.sel!=='object')throw 0;
+  st={sel:{...defSel(),...r.sel},own:r.own||{}};save();render();msg('Sicherung geladen.')}
+ catch(err){msg('Diese Datei ist keine gültige Sicherung.')}
+ e.target.value=''});
+render();
+}
+</script>
+</body>
+</html>
