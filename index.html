@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Weihnachtswünsche Budget v1.1</title>
+<title>Weihnachtswünsche Budget v1.2</title>
 <meta name="claude:search" content="Eine Einkaufsliste für Weihnachtswünsche zweier Kinder mit Preisen inklusive Versand. Man tippt an, welches Angebot gekauft wird, und sieht sofort die Summe pro Kind und gesamt. Tannengrüne Kopfzeile, weiße Karten mit Preis rechts, rote Akzente. Ähnlich wie ein Geschenke-Budgetplaner oder eine Wunschliste mit Haken.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@ header p{margin:6px 0 0;color:#cfe3d8;font-size:14px}
 .tot.all b{color:var(--gold)}
 </style>
 <header><div class="wrap">
-<h1>Weihnachtswünsche <span style="font-size:.4em;font-weight:600;color:#cfe3d8">v1.1</span></h1>
+<h1>Weihnachtswünsche <span style="font-size:.4em;font-weight:600;color:#cfe3d8">v1.2</span></h1>
 <p>Tippe an, was gekauft wird. Preise inkl. Versand, Stand 13.12.2026.</p>
 </div></header>
 <div class="sum"><div class="wrap">
@@ -51,6 +51,12 @@ section h2 em{font:600 18px Outfit,sans-serif;font-style:normal;color:var(--red)
 .off{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 14px 10px;border-top:1px solid var(--line);cursor:pointer}
 .wish>h3+.off{border-top:0}
 .wish.opt{border-style:dashed}
+.add{width:100%;min-height:48px;margin:2px 0 10px;font:600 16px Inter,sans-serif;color:var(--fir);background:transparent;border:2px dashed var(--line);border-radius:14px;cursor:pointer}
+:root[data-theme=dark] .add{color:#8fd6aa}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .add{color:#8fd6aa}}
+.add:focus-visible,.nm:focus-visible,.del:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.xh{display:flex;gap:8px;align-items:center;padding:10px 14px 4px}
+.nm{flex:1;font:600 16px Inter,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.del{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--red);font:600 14px Inter,sans-serif;cursor:pointer;padding:0 10px}
 .tag{font:600 13px Inter,sans-serif;color:var(--red);border:1px solid currentColor;border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 .off.on{background:var(--on)}
 .chk{width:30px;height:30px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center;background:var(--card);padding:0;cursor:pointer}
@@ -74,11 +80,11 @@ footer{padding:18px 0 40px;color:var(--mute);font-size:13px}
 footer .btn,footer button{display:inline-flex;align-items:center;margin:0 8px 8px 0;font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
 </style>
 <main class="wrap">
-<section id="k1"><h2>Kind 1 <em id="h1"></em></h2><p class="sub">Zettel „Für das Christkind“</p><div id="l1"></div></section>
-<section id="k2"><h2>Kind 2 <em id="h2"></em></h2><p class="sub">Wunschzettel mit Galileo &amp; Monster High und der Playmobil-Zettel</p><div id="l2"></div></section>
+<section id="k1"><h2>Kind 1 <em id="h1"></em></h2><p class="sub">Zettel „Für das Christkind“</p><div id="l1"></div><button class="add" type="button" data-k="1">+ Weiteren Wunsch hinzufügen</button></section>
+<section id="k2"><h2>Kind 2 <em id="h2"></em></h2><p class="sub">Wunschzettel mit Galileo &amp; Monster High und der Playmobil-Zettel</p><div id="l2"></div><button class="add" type="button" data-k="2">+ Weiteren Wunsch hinzufügen</button></section>
 </main>
 <footer><div class="wrap">
-<p>Grüner Haken = wird gekauft. Pro Wunsch zählt immer nur ein Angebot. Wo der Versand unbekannt ist, steht „+ Versand?“, die Summe rechnet dann ohne. Deine Auswahl bleibt in diesem Browser gespeichert.</p>
+<p>Grüner Haken = wird gekauft. Pro Wunsch zählt immer nur ein Angebot. Wo der Versand unbekannt ist, steht „+ Versand?“, die Summe rechnet dann ohne. Mit „+“ kannst du bei jedem Kind eigene Wünsche mit Preis ergänzen. Deine Auswahl bleibt in diesem Browser gespeichert.</p>
 <button id="exp" type="button">Sicherung speichern</button><label class="btn" for="imp" style="font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px">Sicherung laden</label><input type="file" id="imp" accept=".json,application/json" hidden>
 <button id="reset" type="button">Auswahl zurücksetzen</button>
 <p id="msg" role="status"></p>
@@ -124,8 +130,10 @@ const KEY='wz-v1';
 const eur=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const defSel=()=>{const s={};for(const w of W){if(w.opt){s[w.id]=null;continue}const o=w.o.find(o=>o.s==='Bestellt')||w.o.find(o=>o.s==='Im Warenkorb');s[w.id]=o?o.id:null}return s};
-let st={sel:defSel(),own:{}};
-try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.sel)st={sel:{...defSel(),...r.sel},own:r.own||{}}}catch(e){}
+const load=r=>({sel:{...defSel(),...r.sel},own:r.own||{},extra:Array.isArray(r.extra)?r.extra.filter(x=>x&&x.id&&(x.k===1||x.k===2)):[]});
+let st={sel:defSel(),own:{},extra:[]};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.sel)st=load(r)}catch(e){}
+const all=()=>W.concat(st.extra.map(x=>({id:x.id,k:x.k,n:x.n,o:[],ex:true})));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const tot=o=>o.p+(o.v||0);
 const offers=w=>w.o.length?w.o:[{id:'own',own:true}];
@@ -148,13 +156,16 @@ function row(w,o){
   <div class="det"><i>${esc(o.shop)}</i>${o.sel&&o.sel!==o.shop?' · '+esc(o.sel):''} · Preis ${eur.format(o.p)}, Versand ${unk?'unbekannt':o.v?eur.format(o.v):'kostenlos'} · ${esc(o.d)}${o.x?' · '+esc(o.x):''}</div>
  </div>`}
 
+function head(w){
+ if(!w.ex)return `<h3>${esc(w.n)}${w.opt?' <span class="tag">optional</span>':''}</h3>`;
+ return `<div class="xh"><input class="nm" id="n-${esc(w.id)}" data-x="${esc(w.id)}" placeholder="Was wird gewünscht?" value="${esc(w.n)}" aria-label="Bezeichnung"><button class="del" type="button" data-x="${esc(w.id)}" aria-label="Wunsch entfernen">Entfernen</button></div>`}
 function render(){
- for(const k of [1,2])document.getElementById('l'+k).innerHTML=W.filter(w=>w.k===k).map(w=>`<div class="wish${w.opt?' opt':''}"><h3>${esc(w.n)}${w.opt?' <span class="tag">optional</span>':''}</h3>${offers(w).map(o=>row(w,o)).join('')}</div>`).join('');
+ for(const k of [1,2])document.getElementById('l'+k).innerHTML=all().filter(w=>w.k===k).map(w=>`<div class="wish${w.opt?' opt':''}${w.ex?' ext':''}">${head(w)}${offers(w).map(o=>row(w,o)).join('')}</div>`).join('');
  sums()}
 
 function sums(){
  const r={1:{t:0,b:0,u:0},2:{t:0,b:0,u:0}};
- for(const w of W){const id=st.sel[w.id];if(!id)continue;
+ for(const w of all()){const id=st.sel[w.id];if(!id)continue;
   if(id==='own'){const v=parseFloat(String(st.own[w.id]||'').replace(',','.'));if(v>0)r[w.k].t+=v;continue}
   const o=w.o.find(o=>o.id===id);if(!o)continue;
   r[w.k].t+=tot(o);if(o.s==='Bestellt')r[w.k].b+=tot(o);if(o.v==null)r[w.k].u++}
@@ -165,6 +176,10 @@ function sums(){
  h1.textContent=eur.format(r[1].t);h2.textContent=eur.format(r[2].t)}
 
 document.querySelector('main').addEventListener('click',e=>{
+ const add=e.target.closest('.add');
+ if(add){const id='x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);st.extra.push({id,k:+add.dataset.k,n:''});st.sel[id]=null;save();render();document.getElementById('n-'+id)?.focus();return}
+ const del=e.target.closest('.del');
+ if(del){const id=del.dataset.x;st.extra=st.extra.filter(x=>x.id!==id);delete st.sel[id];delete st.own[id];save();render();return}
  if(e.target.closest('input'))return;
  const d=e.target.closest('.off');if(!d)return;
  const w=d.dataset.w,o=d.dataset.o;
@@ -173,11 +188,12 @@ document.querySelector('main').addEventListener('click',e=>{
  for(const x of box.querySelectorAll('.off')){const on=st.sel[w]===x.dataset.o;x.classList.toggle('on',on);x.querySelector('.chk').setAttribute('aria-pressed',on)}
  sums()});
 document.querySelector('main').addEventListener('input',e=>{
+ if(e.target.classList.contains('nm')){const x=st.extra.find(x=>x.id===e.target.dataset.x);if(x){x.n=e.target.value;save()}return}
  const d=e.target.closest('.off');if(!d)return;const w=d.dataset.w;
  st.own[w]=e.target.value;
  if(e.target.value&&st.sel[w]!=='own'){st.sel[w]='own';d.classList.add('on');d.querySelector('.chk').setAttribute('aria-pressed',true)}
  save();sums()});
-document.getElementById('reset').addEventListener('click',()=>{st={sel:defSel(),own:{}};save();render()});
+document.getElementById('reset').addEventListener('click',()=>{const own={};for(const x of st.extra)if(st.own[x.id])own[x.id]=st.own[x.id];st={sel:defSel(),own,extra:st.extra};save();render()});
 const msg=t=>{document.getElementById('msg').textContent=t};
 document.getElementById('exp').addEventListener('click',()=>{
  const d=new Date(),p=n=>String(n).padStart(2,'0');
@@ -188,7 +204,7 @@ document.getElementById('exp').addEventListener('click',()=>{
 document.getElementById('imp').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;
  try{const r=JSON.parse(await f.text());if(!r||typeof r.sel!=='object')throw 0;
-  st={sel:{...defSel(),...r.sel},own:r.own||{}};save();render();msg('Sicherung geladen.')}
+  st=load(r);save();render();msg('Sicherung geladen.')}
  catch(err){msg('Diese Datei ist keine gültige Sicherung.')}
  e.target.value=''});
 render();
